@@ -1,5 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Image viewer
-Exec=/usr/local/bin/nsxiv -a %f
-
+Name=Image Viewer
+Comment=Keyboard-centric image viewer
+Exec=/usr/bin/remage -s fit %F
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/avif;image/bmp;image/tiff;image/svg+xml;image/x-icon;
+Terminal=false
+Categories=Graphics;Viewer;
+Icon=image-x-generic
