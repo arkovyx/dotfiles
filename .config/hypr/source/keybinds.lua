@@ -26,7 +26,8 @@ hl.bind(
 )
 
 
-hl.bind("SUPER + R", hl.dsp.exec_cmd("qs -c tzeuk ipc call launcher toggle"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("qs -c tzeuk ipc call launcher toggle"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("qs -c tzeuk ipc call shot region"))
 hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("qs -c tzeuk ipc call shader toggle"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c tzeuk ipc call wallpaper toggle"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs -c tzeuk ipc call media toggle"))
