@@ -1,0 +1,160 @@
+[general]
+open_siblings = true
+recursive = false
+sort = "natural"
+reverse = false
+start_mode = "image"
+wrap = true
+watch_dir = true
+
+[window]
+decorations = false
+title = "{name} — remage"
+class = "remage"
+fullscreen = false
+
+[image]
+fit = "down"              # matches nsxiv default; -s fit overrides per-invocation
+zoom_step = 1.25
+filter = "auto"
+alpha_background = "dots"
+auto_orient = true
+color_management = true
+preload = 2
+cache_mb = 512
+slideshow_delay = 5.0
+
+[grid]
+sizes = [96, 128, 160, 224, 320]
+size = 160
+gap = 16
+thumbnail_cache = true
+names = false
+
+[ui]
+statusbar = true
+which_key_delay_ms = 300
+scale = 1.0
+statusbar_left = "{name}"
+statusbar_right = "{format}  {width}×{height}  {zoom}%  {index}/{count}"
+info_command = ""
+font_ui = "Space Grotesk"
+font_mono = "Space Mono"
+font_display = "Doto"
+
+[animation]
+enabled = true
+duration_ms = 180
+transition = "fade"
+
+[theme]
+# preset = "nothing-dark"   # drop the preset — pywal takes over
+pywal = "~/.cache/wal/colors.json"
+# background / foreground / accent are enough; the rest derive automatically.
+# If you want to pin a specific accent instead of pywal's color1:
+# accent = "#D71921"
+
+[keys.global]
+"q" = "quit"
+"<CR>" = "mode toggle"
+"n" = "next"
+"p" = "prev"
+"<BS>" = "prev"
+"]" = "next 10"
+"[" = "prev 10"
+"gg" = "first"
+"G" = "last"
+"<Home>" = "first"
+"<End>" = "last"
+"m" = "mark"
+"M" = "invert-marks"
+"u" = "unmark-all"
+"N" = "next-mark"
+"P" = "prev-mark"
+"f" = "fullscreen"
+"b" = "bar"
+"i" = "info"
+"r" = "reload"
+"D" = "remove"
+"s" = "slideshow"
+":" = "palette"
+"/" = "search"
+"?" = "help"
+"<Esc>" = "cancel"
+
+[keys.image]
+"h" = "pan left"
+"j" = "pan down"
+"k" = "pan up"
+"l" = "pan right"
+"<Left>" = "pan left"
+"<Down>" = "pan down"
+"<Up>" = "pan up"
+"<Right>" = "pan right"
+"H" = "pan-edge left"
+"J" = "pan-edge down"
+"K" = "pan-edge up"
+"L" = "pan-edge right"
+"z" = "center"
+"+" = "zoom in"
+"-" = "zoom out"
+"=" = "zoom 100%"
+"w" = "fit fit"
+"W" = "fit fill"
+"e" = "fit width"
+"E" = "fit height"
+"<lt>" = "rotate ccw"
+">" = "rotate cw"
+"|" = "flip h"
+"_" = "flip v"
+"a" = "filter toggle"
+"A" = "alpha-bg cycle"
+"{" = "gamma -"
+"}" = "gamma +"
+"<C-Space>" = "play"
+"<C-n>" = "next-frame"
+"<C-p>" = "prev-frame"
+"<ScrollUp>" = "zoom in"
+"<ScrollDown>" = "zoom out"
+
+[keys.grid]
+"h" = "move left"
+"j" = "move down"
+"k" = "move up"
+"l" = "move right"
+"<Left>" = "move left"
+"<Down>" = "move down"
+"<Up>" = "move up"
+"<Right>" = "move right"
+"<C-d>" = "page half-down"
+"<C-u>" = "page half-up"
+"<C-f>" = "page down"
+"<C-b>" = "page up"
+"<PageDown>" = "page down"
+"<PageUp>" = "page up"
+"0" = "row-start"
+"^" = "row-start"
+"$" = "row-end"
+"+" = "grid-size +"
+"-" = "grid-size -"
+"v" = "visual"
+"<ScrollUp>" = "scroll up"
+"<ScrollDown>" = "scroll down"
+
+[keys.visual]
+"m" = "mark on"
+"v" = "mode grid"
+"<Esc>" = "mode grid"
+
+[commands.wallpaper]
+desc = "Set as wallpaper"
+run = ["setwall", "-p", "{file}"]
+
+[commands.copy]
+desc = "Copy image"
+run = "wl-copy --type image/png < {file}"
+
+[commands.delete]
+desc = "Delete files"
+run = ["rm", "--", "{files}"]
+confirm = "Delete {count} file(s)?"
