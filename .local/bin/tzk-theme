@@ -12,6 +12,17 @@ if ! wal -i "$WALL" -n -q 2>/dev/null; then
     exit 1
 fi
 
+# ── 1b. reset tzeuk palette overrides when the wallpaper changes ──
+STATE="$HOME/.cache/tzeuk/themed_wall"
+OVERRIDES="$HOME/.config/quickshell/tzeuk/palette/overrides.json"
+PREV=$(cat "$STATE" 2>/dev/null || echo "")
+if [ "$WALL" != "$PREV" ]; then
+    mkdir -p "$(dirname "$OVERRIDES")"
+    printf '{}\n' > "$OVERRIDES"
+fi
+mkdir -p "$(dirname "$STATE")"
+printf '%s' "$WALL" > "$STATE"
+
 # ── 2. inject $wallpaper for hyprlock background ──
 if [ -f "$WAL_CACHE/colors-hyprland.conf" ]; then
     sed -i '/^\$wallpaper/d' "$WAL_CACHE/colors-hyprland.conf"
