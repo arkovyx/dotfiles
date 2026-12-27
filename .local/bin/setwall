@@ -1,0 +1,86 @@
+#!/bin/bash
+# setwall — random wallpaper from ~/data/Wallpapers through the tzeuk pipeline.
+# Order matters: image first (verified), then last_wallpaper, then tzk-theme.
+# If theming fails, the previous image is restored so screen and colors never disagree.
+set -u
+
+ROOT="${QS_WALLPAPER_DIR:-$HOME/data/Wallpapers}"
+CACHE="$HOME/.cache/tzeuk/wallpicker"
+LAST_FILE="$CACHE/last_wallpaper"
+LOG="$CACHE/apply.log"
+TZK="$(command -v tzk-theme || echo "$HOME/.local/bin/tzk-theme")"
+mkdir -p "$CACHE"
+
+# one run at a time (mashed keybind)
+exec 9>"$CACHE/setwall.lock"
+flock -n 9 || exit 0
+
+notify() { notify-send -a tzeuk "$1" "${2:-}" 2>/dev/null || true; }
+log()    { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
+[ -f "$LOG" ] && [ "$(stat -c%s "$LOG" 2>/dev/null || echo 0)" -gt 1000000 ] && : > "$LOG"
+
+[ -d "$ROOT" ] || { notify "setwall" "no wallpaper dir: $ROOT"; exit 1; }
+PREV=$(cat "$LAST_FILE" 2>/dev/null || echo "")
+
+# ── 1. collect images (same extensions as wallpicker) ──
+mapfile -d '' ALL < <(find "$ROOT" -type f \( \
+    -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+    -o -iname '*.gif' -o -iname '*.bmp' \) -print0 2>/dev/null)
+[ "${#ALL[@]}" -gt 0 ] || { notify "setwall" "no wallpapers in $ROOT"; exit 1; }
+
+# avoid the current one so the keybind always visibly changes something
+CAND=()
+for f in "${ALL[@]}"; do [ "$f" != "$PREV" ] && CAND+=("$f"); done
+[ "${#CAND[@]}" -gt 0 ] || CAND=("${ALL[@]}")
+
+# ── 2. pick a readable image (pre-flight so wal cannot fail later) ──
+if command -v magick >/dev/null 2>&1; then IDCMD=(magick identify)
+elif command -v identify >/dev/null 2>&1; then IDCMD=(identify)
+else IDCMD=(); fi
+
+WALL=""
+for _ in 1 2 3 4 5; do
+    C="${CAND[RANDOM % ${#CAND[@]}]}"
+    if [ "${#IDCMD[@]}" -eq 0 ] || "${IDCMD[@]}" "$C" >/dev/null 2>&1; then WALL="$C"; break; fi
+done
+[ -n "$WALL" ] || { notify "setwall" "no readable image found"; exit 1; }
+
+# ── 3. apply the image (awww → swww → hyprpaper, like wallpicker) ──
+set_image() {
+    local W="$1"
+    if command -v awww >/dev/null 2>&1; then
+        pgrep -x awww-daemon >/dev/null 2>&1 || { awww-daemon >/dev/null 2>&1 & sleep 0.6; }
+        local T=(fade wipe wave grow center outer any)
+        local t="${T[RANDOM % ${#T[@]}]}"
+        awww img --transition-type "$t" --transition-duration 0.85 --transition-fps 60 "$W" >>"$LOG" 2>&1 && return 0
+        awww img "$W" >>"$LOG" 2>&1 && return 0
+    fi
+    if command -v swww >/dev/null 2>&1; then
+        pgrep -x swww-daemon >/dev/null 2>&1 || { swww-daemon >/dev/null 2>&1 & sleep 0.6; }
+        swww img "$W" >>"$LOG" 2>&1 && return 0
+    fi
+    if command -v hyprctl >/dev/null 2>&1 && pgrep -x hyprpaper >/dev/null 2>&1; then
+        hyprctl hyprpaper wallpaper ",$W" >>"$LOG" 2>&1 && return 0
+    fi
+    return 1
+}
+
+log "setwall pick: $WALL"
+if ! set_image "$WALL"; then
+    notify "setwall" "could not set image — colors untouched"
+    log "setwall FAILED at image step"
+    exit 1
+fi
+
+# ── 4. record state, then run the full ritual ──
+printf '%s' "$WALL" > "$LAST_FILE"
+
+if ! "$TZK" "$WALL" >>"$LOG" 2>&1; then
+    [ -n "$PREV" ] && [ -f "$PREV" ] && set_image "$PREV"
+    notify "setwall" "theming failed — reverted to previous wallpaper"
+    log "setwall FAILED at theme step, reverted"
+    exit 1
+fi
+
+notify "setwall" "$(basename "$WALL")"
+log "setwall ok: $WALL"
