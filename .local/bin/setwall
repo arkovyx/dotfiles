@@ -82,5 +82,5 @@ if ! "$TZK" "$WALL" >>"$LOG" 2>&1; then
     exit 1
 fi
 
-notify "setwall" "$(basename "$WALL")"
+# notify "setwall" "$(basename "$WALL")"
 log "setwall ok: $WALL"
