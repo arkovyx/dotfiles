@@ -1,7 +1,9 @@
-# Lazyvim config
+**This repo is supposed to be used as config by NvChad users!**
 
-## Plugins added
+- The main nvchad repo (NvChad/NvChad) is used as a plugin by this repo.
+- So you just import its modules , like `require "nvchad.options" , require "nvchad.mappings"`
+- So you can delete the .git from this repo ( when you clone it locally ) or fork it :)
 
-1. [nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua)
-2. [platformio.nvim](https://github.com/sbatin/platformio.nvim?tab=readme-ov-file)
-4. [obsidian.nvim](https://github.com/epwalsh/obsidian.nvim)
+# Credits
+
+1) Lazyvim starter https://github.com/LazyVim/starter as nvchad's starter was inspired by Lazyvim's . It made a lot of things easier!
